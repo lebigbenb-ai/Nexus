@@ -1,0 +1,1053 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d19">
+<title>NEXUS AI</title>
+
+<style>
+:root {
+  --bg:#080d19;
+  --panel:#101a2b;
+  --panel2:#142239;
+  --blue:#3988ff;
+  --cyan:#36d9ed;
+  --text:#edf4ff;
+  --muted:#91a3bd;
+  --border:#263750;
+  --green:#40d69a;
+  --red:#ff667d;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:radial-gradient(ellipse at top,#14294a 0%,var(--bg) 55%);
+  color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+  min-height:100vh;
+}
+button,input { font:inherit; }
+button { cursor:pointer; }
+.app {
+  max-width:1200px;
+  min-height:100vh;
+  margin:auto;
+  display:grid;
+  grid-template-columns:260px 1fr;
+  gap:14px;
+  padding:14px;
+}
+.sidebar,.main {
+  background:rgba(16,26,43,.94);
+  border:1px solid var(--border);
+  border-radius:18px;
+}
+.sidebar { padding:18px; }
+.brand {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  margin-bottom:25px;
+}
+.logo {
+  width:42px;height:42px;
+  border-radius:13px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--blue),var(--cyan));
+  color:#06101e;
+  font-size:23px;font-weight:900;
+  box-shadow:0 0 25px #3988ff55;
+}
+.brand h1 { margin:0;font-size:21px;letter-spacing:2px; }
+.brand small { color:var(--cyan);font-size:10px;letter-spacing:3px; }
+.section-label {
+  color:var(--muted);
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:1.5px;
+  margin:20px 0 10px;
+}
+.side-button,.project-button {
+  width:100%;
+  border:1px solid transparent;
+  background:transparent;
+  color:var(--text);
+  padding:11px;
+  border-radius:10px;
+  text-align:left;
+  margin:3px 0;
+}
+.side-button:hover,.project-button:hover {
+  background:var(--panel2);
+  border-color:var(--border);
+}
+.project-button.active {
+  background:#1b3558;
+  border-color:var(--blue);
+}
+.small-button {
+  border:1px solid var(--border);
+  background:var(--panel2);
+  color:var(--text);
+  padding:9px 11px;
+  border-radius:9px;
+}
+.small-button:hover { border-color:var(--cyan); }
+.sidebar-footer {
+  margin-top:25px;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.6;
+}
+.main {
+  display:flex;
+  flex-direction:column;
+  min-height:calc(100vh - 28px);
+  overflow:hidden;
+}
+.topbar {
+  padding:17px 20px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+.topbar h2 { margin:0;font-size:17px; }
+.status { color:var(--green);font-size:12px; }
+.status:before {
+  content:"";
+  display:inline-block;
+  width:7px;height:7px;
+  border-radius:50%;
+  background:var(--green);
+  margin-right:7px;
+}
+.chat {
+  flex:1;
+  overflow-y:auto;
+  padding:22px;
+  display:flex;
+  flex-direction:column;
+  gap:15px;
+}
+.message {
+  max-width:85%;
+  padding:13px 15px;
+  border-radius:14px;
+  line-height:1.55;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.message.bot {
+  align-self:flex-start;
+  background:#17263d;
+  border:1px solid #263d5c;
+}
+.message.user {
+  align-self:flex-end;
+  background:linear-gradient(135deg,#245cb2,#287fc1);
+}
+.message .who {
+  font-size:10px;
+  letter-spacing:1px;
+  color:#a9c8ef;
+  margin-bottom:6px;
+  font-weight:bold;
+}
+.message.user .who { color:#dcecff; }
+.composer {
+  padding:15px;
+  border-top:1px solid var(--border);
+  display:flex;
+  gap:9px;
+}
+.composer input {
+  flex:1;
+  min-width:0;
+  background:#0a1424;
+  border:1px solid var(--border);
+  color:var(--text);
+  border-radius:12px;
+  padding:14px;
+  outline:none;
+}
+.composer input:focus { border-color:var(--blue); }
+.send {
+  border:0;
+  border-radius:12px;
+  padding:0 20px;
+  color:white;
+  font-weight:bold;
+  background:linear-gradient(135deg,var(--blue),#2865c9);
+}
+.send:hover { filter:brightness(1.15); }
+.tools {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  padding:0 15px 15px;
+}
+.tool {
+  background:#14243a;
+  border:1px solid var(--border);
+  color:#c8dcf7;
+  border-radius:8px;
+  padding:8px 10px;
+  font-size:12px;
+}
+.tool:hover { border-color:var(--cyan); }
+.panel {
+  margin:0 15px 15px;
+  border:1px solid var(--border);
+  background:#0b1525;
+  border-radius:12px;
+  padding:13px;
+}
+.panel-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+  margin-bottom:10px;
+}
+.panel-head strong { font-size:13px; }
+.panel-head span { color:var(--muted);font-size:11px; }
+.command-list {
+  max-height:160px;
+  overflow:auto;
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+}
+.command {
+  padding:9px;
+  background:#14243a;
+  border-radius:8px;
+  font-size:12px;
+  color:#c9dcf5;
+  overflow-wrap:anywhere;
+}
+.command b { color:var(--cyan); }
+.empty { color:var(--muted);font-size:12px; }
+.hidden { display:none!important; }
+@media(max-width:720px) {
+  .app { display:flex;flex-direction:column;padding:8px; }
+  .sidebar { padding:12px; }
+  .brand { margin-bottom:10px; }
+  .sidebar .section-label,.sidebar-footer { display:none; }
+  .project-area {
+    display:flex;
+    overflow-x:auto;
+    gap:6px;
+  }
+  .project-button { width:auto;white-space:nowrap; }
+  .sidebar .side-button { width:auto;display:inline-block; }
+  .main { min-height:72vh; }
+  .message { max-width:94%; }
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="logo">N</div>
+      <div>
+        <h1>NEXUS AI</h1>
+        <small>YOUR CREATION PARTNER</small>
+      </div>
+    </div>
+
+    <div class="section-label">Espace de travail</div>
+    <button class="side-button" id="newProject">＋ Nouveau projet</button>
+
+    <div class="section-label">Mes projets</div>
+    <div class="project-area" id="projectList"></div>
+
+    <div class="section-label">Outils</div>
+    <button class="side-button" id="showCommands">⌘ File de commandes</button>
+    <button class="side-button" id="exportButton">↓ Exporter les commandes</button>
+    <button class="side-button" id="helpButton">? Aide NEXUS</button>
+
+    <div class="sidebar-footer">
+      NEXUS AI — Prototype local<br>
+      Mémoire enregistrée dans ce navigateur.<br>
+      Connexion Roblox Studio : à installer sur PC.
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <h2 id="projectTitle">NEXUS AI</h2>
+      <div class="status">Système actif</div>
+    </header>
+
+    <section class="chat" id="chat"></section>
+
+    <div class="tools">
+      <button class="tool" data-prompt="Crée un bloc bleu">Créer un bloc</button>
+      <button class="tool" data-prompt="Crée un boss">Créer un boss</button>
+      <button class="tool" data-prompt="Crée une épée">Créer une épée</button>
+      <button class="tool" data-prompt="Crée une arène">Créer une arène</button>
+      <button class="tool" data-prompt="Crée une map">Créer une map</button>
+    </div>
+
+    <div class="panel" id="commandPanel">
+      <div class="panel-head">
+        <strong>⌘ Commandes Roblox préparées</strong>
+        <span id="commandCount">0 commande</span>
+      </div>
+      <div class="command-list" id="commandList">
+        <div class="empty">Aucune commande pour le moment.</div>
+      </div>
+    </div>
+
+    <form class="composer" id="chatForm">
+      <input id="userInput" autocomplete="off"
+        placeholder="Dis à NEXUS ce que tu veux créer...">
+      <button class="send" type="submit">Envoyer</button>
+    </form>
+  </main>
+
+</div>
+
+<script>
+"use strict";
+
+/* =========================
+   NEXUS AI — CONFIGURATION
+========================= */
+
+const STORAGE = {
+  projects: "nexus_projects_v1",
+  active: "nexus_active_v1"
+};
+
+const $ = id => document.getElementById(id);
+
+function loadJSON(key, fallback) {
+  try {
+    const value = localStorage.getItem(key);
+    return value ? JSON.parse(value) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function saveAll() {
+  localStorage.setItem(STORAGE.projects, JSON.stringify(projects));
+  localStorage.setItem(STORAGE.active, activeProjectId);
+}
+
+function makeId() {
+  return "project_" + Date.now() + "_" +
+    Math.random().toString(36).slice(2,8);
+}
+
+let projects = loadJSON(STORAGE.projects, []);
+let activeProjectId = localStorage.getItem(STORAGE.active);
+
+if (!Array.isArray(projects)) projects = [];
+
+if (projects.length === 0) {
+  const first = {
+    id: makeId(),
+    name: "Mon premier jeu",
+    messages: [],
+    commands: [],
+    notes: [],
+    createdAt: new Date().toISOString()
+  };
+  projects.push(first);
+  activeProjectId = first.id;
+}
+
+if (!projects.some(p => p.id === activeProjectId)) {
+  activeProjectId = projects[0].id;
+}
+
+function currentProject() {
+  return projects.find(p => p.id === activeProjectId);
+}
+
+/* =========================
+   INTERFACE
+========================= */
+
+function addMessage(text, sender = "bot") {
+  const project = currentProject();
+  const message = {
+    sender,
+    text: String(text),
+    time: new Date().toISOString()
+  };
+
+  project.messages.push(message);
+
+  // Limite pour garder le navigateur léger.
+  if (project.messages.length > 300) {
+    project.messages = project.messages.slice(-300);
+  }
+
+  saveAll();
+  renderChat();
+}
+
+function renderChat() {
+  const chat = $("chat");
+  const project = currentProject();
+
+  chat.replaceChildren();
+
+  if (!project.messages.length) {
+    const welcome = document.createElement("div");
+    welcome.className = "message bot";
+    welcome.textContent =
+      "Bienvenue. Je suis NEXUS AI.\n\n" +
+      "Décris-moi ton idée de jeu Roblox. " +
+      "Je peux reconnaître plusieurs types de créations " +
+      "et préparer des commandes structurées.";
+    chat.appendChild(welcome);
+  } else {
+    project.messages.forEach(message => {
+      const box = document.createElement("div");
+      box.className = "message " +
+        (message.sender === "user" ? "user" : "bot");
+
+      const who = document.createElement("div");
+      who.className = "who";
+      who.textContent =
+        message.sender === "user" ? "TOI" : "NEXUS AI";
+
+      const content = document.createElement("div");
+      content.textContent = message.text;
+
+      box.append(who, content);
+      chat.appendChild(box);
+    });
+  }
+
+  chat.scrollTop = chat.scrollHeight;
+  $("projectTitle").textContent = project.name;
+}
+
+function renderProjects() {
+  const list = $("projectList");
+  list.replaceChildren();
+
+  projects.forEach(project => {
+    const button = document.createElement("button");
+    button.className = "project-button" +
+      (project.id === activeProjectId ? " active" : "");
+    button.textContent = "▸ " + project.name;
+
+    button.addEventListener("click", () => {
+      activeProjectId = project.id;
+      saveAll();
+      renderAll();
+    });
+
+    list.appendChild(button);
+  });
+}
+
+function renderCommands() {
+  const project = currentProject();
+  const list = $("commandList");
+
+  list.replaceChildren();
+
+  $("commandCount").textContent =
+    project.commands.length + " commande(s)";
+
+  if (!project.commands.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "Aucune commande pour le moment.";
+    list.appendChild(empty);
+    return;
+  }
+
+  project.commands.slice().reverse().forEach(command => {
+    const item = document.createElement("div");
+    item.className = "command";
+
+    const title = document.createElement("b");
+    title.textContent = command.action + " — ";
+
+    const description = document.createElement("span");
+    description.textContent = command.description;
+
+    item.append(title, description);
+    list.appendChild(item);
+  });
+}
+
+function renderAll() {
+  renderProjects();
+  renderChat();
+  renderCommands();
+}
+
+/* =========================
+   GESTION DES PROJETS
+========================= */
+
+function createProject(name) {
+  const cleanName = String(name).trim().slice(0,40);
+
+  if (!cleanName) {
+    addMessage("Donne un nom à ton projet.", "bot");
+    return;
+  }
+
+  const project = {
+    id: makeId(),
+    name: cleanName,
+    messages: [],
+    commands: [],
+    notes: [],
+    createdAt: new Date().toISOString()
+  };
+
+  projects.push(project);
+  activeProjectId = project.id;
+  saveAll();
+  renderAll();
+
+  addMessage("Projet « " + cleanName +
+    " » créé. Sa mémoire est séparée des autres projets.");
+}
+
+function switchProject(name) {
+  const found = projects.find(p =>
+    p.name.toLowerCase() === name.toLowerCase()
+  );
+
+  if (!found) {
+    addMessage("Je ne trouve pas ce projet. Utilise /projets pour voir la liste.");
+    return;
+  }
+
+  activeProjectId = found.id;
+  saveAll();
+  renderAll();
+  addMessage("Projet ouvert : " + found.name);
+}
+
+/* =========================
+   MÉMOIRE DU PROJET
+========================= */
+
+function addNote(note) {
+  const project = currentProject();
+  const clean = note.trim().slice(0,500);
+
+  if (!clean) {
+    addMessage("Écris la note que tu veux sauvegarder.");
+    return;
+  }
+
+  project.notes.push({
+    text: clean,
+    date: new Date().toISOString()
+  });
+
+  saveAll();
+  addMessage("Note sauvegardée dans « " + project.name + " ».");
+}
+
+function showMemory() {
+  const project = currentProject();
+
+  if (!project.notes.length) {
+    addMessage("La mémoire de ce projet est encore vide. " +
+      "Utilise /note suivi de ton idée pour la sauvegarder.");
+    return;
+  }
+
+  const notes = project.notes
+    .map((note, i) => (i + 1) + ". " + note.text)
+    .join("\n");
+
+  addMessage("Mémoire de « " + project.name + " » :\n" + notes);
+}
+
+/* =========================
+   PONT DE COMMANDES ROBLOX
+========================= */
+
+const NexusBridge = {
+  createCommand(action, description, parameters = {}) {
+    const project = currentProject();
+
+    const command = {
+      id: makeId(),
+      projectId: project.id,
+      projectName: project.name,
+      action,
+      description,
+      parameters,
+      status: "pending",
+      createdAt: new Date().toISOString(),
+      version: 1
+    };
+
+    project.commands.push(command);
+    saveAll();
+    renderCommands();
+
+    return command;
+  },
+
+  list() {
+    return currentProject().commands;
+  },
+
+  clear() {
+    currentProject().commands = [];
+    saveAll();
+    renderCommands();
+  },
+
+  export() {
+    const project = currentProject();
+
+    return {
+      format: "NEXUS_ROBLOX_COMMANDS",
+      version: 1,
+      project: {
+        id: project.id,
+        name: project.name
+      },
+      commands: project.commands
+    };
+  }
+};
+
+/* =========================
+   COMPRÉHENSION DES COMMANDES
+========================= */
+
+function hasAny(text, words) {
+  return words.some(word => text.includes(word));
+}
+
+function understandRoblox(question) {
+  const q = question.toLowerCase();
+
+  const colorWords = {
+    bleu: "Bright blue",
+    blue: "Bright blue",
+    rouge: "Bright red",
+    red: "Bright red",
+    vert: "Bright green",
+    green: "Bright green",
+    noir: "Really black",
+    black: "Really black",
+    blanc: "Institutional white",
+    white: "Institutional white",
+    jaune: "New Yeller",
+    yellow: "New Yeller",
+    violet: "Royal purple",
+    purple: "Royal purple",
+    rose: "Hot pink",
+    pink: "Hot pink"
+  };
+
+  let color = "Bright blue";
+
+  for (const word in colorWords) {
+    if (q.includes(word)) {
+      color = colorWords[word];
+      break;
+    }
+  }
+
+  // BLOC
+  if (hasAny(q, ["bloc", "block", "cube", "part"])) {
+    const command = NexusBridge.createCommand(
+      "createPart",
+      "Créer un bloc " + color,
+      {
+        shape: "Block",
+        color,
+        size: [6, 1, 6],
+        anchored: true,
+        material: "SmoothPlastic"
+      }
+    );
+
+    return "J'ai préparé un bloc " + color +
+      ". Il est dans la file de commandes. " +
+      "Il faudra le transmettre à Roblox Studio depuis le PC.";
+  }
+
+  // SPHÈRE
+  if (hasAny(q, ["sphère", "sphere", "boule", "ball"])) {
+    NexusBridge.createCommand(
+      "createPart",
+      "Créer une sphère",
+      {
+        shape: "Ball",
+        color,
+        size: [5,5,5],
+        anchored: true,
+        material: "Neon"
+      }
+    );
+
+    return "Sphère préparée avec un matériau lumineux.";
+  }
+
+  // BOSS
+  if (hasAny(q, ["boss", "boss final", "grand ennemi"])) {
+    NexusBridge.createCommand(
+      "createBoss",
+      "Créer un boss de jeu",
+      {
+        name: "NexusBoss",
+        displayName: "Boss mystérieux",
+        health: 1000,
+        level: 10,
+        spawnPosition: [0,5,0],
+        abilities: ["basicAttack", "specialEffect"],
+        visualStyle: "Epic"
+      }
+    );
+
+    return "Structure du boss préparée : nom, points de vie, " +
+      "niveau et capacités. Les animations et les modèles " +
+      "devront être ajoutés dans Roblox Studio.";
+  }
+
+  // ENNEMI
+  if (hasAny(q, ["ennemi", "enemy", "monstre", "monster"])) {
+    NexusBridge.createCommand(
+      "createEnemy",
+      "Créer un ennemi",
+      {
+        name: "NexusEnemy",
+        health: 100,
+        speed: 12,
+        spawnPosition: [0,5,0]
+      }
+    );
+
+    return "Ennemi préparé avec ses paramètres de base.";
+  }
+
+  // ÉPÉE
+  if (hasAny(q, ["épée", "epee", "sword"])) {
+    NexusBridge.createCommand(
+      "createSword",
+      "Créer une épée de jeu",
+      {
+        name: "NexusSword",
+        damage: 25,
+        rarity: "Rare",
+        visualStyle: "Energy",
+        color
+      }
+    );
+
+    return "Épée de jeu préparée. Les effets visuels, " +
+      "animations et interactions devront être configurés dans Studio.";
+  }
+
+  // MAP
+  if (hasAny(q, ["map", "carte", "monde", "world"])) {
+    NexusBridge.createCommand(
+      "createMap",
+      "Créer une map",
+      {
+        name: "NexusWorld",
+        theme: "Fantasy",
+        size: [500,1,500],
+        terrain: "Grass",
+        spawnPosition: [0,5,0]
+      }
+    );
+
+    return "Structure de map préparée avec une taille et un thème.";
+  }
+
+  // ARÈNE
+  if (hasAny(q, ["arène", "arene", "arena"])) {
+    NexusBridge.createCommand(
+      "createArena",
+      "Créer une arène",
+      {
+        name: "NexusArena",
+        size: [100,1,100],
+        wallHeight: 20,
+        floorMaterial: "Slate",
+        spawnPosition: [0,5,0]
+      }
+    );
+
+    return "Arène préparée avec sol, dimensions et murs.";
+  }
+
+  // POINT D'APPARITION
+  if (hasAny(q, ["spawn", "apparition", "point de départ"])) {
+    NexusBridge.createCommand(
+      "createSpawn",
+      "Créer un point d'apparition",
+      {
+        position: [0,3,0],
+        neutral: true
+      }
+    );
+
+    return "Point d'apparition préparé.";
+  }
+
+  // ÉCLAIRAGE
+  if (hasAny(q, ["éclairage", "lumière", "lighting", "ambiance"])) {
+    NexusBridge.createCommand(
+      "setLighting",
+      "Modifier l'éclairage",
+      {
+        clockTime: 18,
+        brightness: 2,
+        atmosphere: true,
+        style: "Cinematic"
+      }
+    );
+
+    return "Réglages d'éclairage préparés pour une ambiance cinématique.";
+  }
+
+  return null;
+}
+
+/* =========================
+   COMMANDES TEXTE
+========================= */
+
+function handleSlashCommand(question) {
+  const q = question.trim();
+  const lower = q.toLowerCase();
+
+  if (lower === "/aide") {
+    showHelp();
+    return true;
+  }
+
+  if (lower === "/projets") {
+    addMessage("Tes projets :\n" +
+      projects.map((p,i) => (i+1) + ". " + p.name).join("\n"));
+    return true;
+  }
+
+  if (lower.startsWith("/nouveau ")) {
+    createProject(q.slice(9));
+    return true;
+  }
+
+  if (lower.startsWith("/ouvrir ")) {
+    switchProject(q.slice(8).trim());
+    return true;
+  }
+
+  if (lower.startsWith("/note ")) {
+    addNote(q.slice(6));
+    return true;
+  }
+
+  if (lower === "/memoire") {
+    showMemory();
+    return true;
+  }
+
+  if (lower === "/commandes") {
+    const commands = NexusBridge.list();
+
+    if (!commands.length) {
+      addMessage("Aucune commande en attente.");
+    } else {
+      addMessage(commands.map((c,i) =>
+        (i+1) + ". " + c.action + " — " + c.description
+      ).join("\n"));
+    }
+    return true;
+  }
+
+  if (lower === "/vidercommandes") {
+    NexusBridge.clear();
+    addMessage("File de commandes vidée.");
+    return true;
+  }
+
+  if (lower === "/exporter") {
+    exportCommands();
+    addMessage("Préparation de l'export terminée.");
+    return true;
+  }
+
+  return false;
+}
+
+/* =========================
+   RÉPONSE DE NEXUS
+========================= */
+
+function nexusThink(question) {
+  const q = question.toLowerCase();
+
+  if (handleSlashCommand(question)) return;
+
+  if (hasAny(q, ["bonjour", "salut", "hello", "hey"])) {
+    addMessage("Salut ! Je suis NEXUS AI. " +
+      "Dis-moi ce que tu veux construire dans ton jeu.");
+    return;
+  }
+
+  if (hasAny(q, ["qui es-tu", "tu es qui", "présente-toi"])) {
+    addMessage("Je suis NEXUS AI, un assistant de création. " +
+      "Je peux organiser tes projets, sauvegarder tes idées " +
+      "et préparer des commandes destinées à Roblox Studio.");
+    return;
+  }
+
+  if (hasAny(q, ["merci", "thanks"])) {
+    addMessage("Avec plaisir. Quelle est la prochaine création ?");
+    return;
+  }
+
+  const result = understandRoblox(question);
+
+  if (result) {
+    addMessage(result);
+    return;
+  }
+
+  if (hasAny(q, ["roblox", "studio", "script", "jeu", "game"])) {
+    addMessage(
+      "Je peux préparer certaines actions Roblox, mais je ne " +
+      "reconnais pas encore précisément cette demande.\n\n" +
+      "Essaie par exemple : « crée un boss », « crée une map », " +
+      "« crée un bloc rouge » ou « crée une arène »."
+    );
+    return;
+  }
+
+  addMessage(
+    "J'ai bien reçu ton idée : « " + question + " ».\n\n" +
+    "Je suis encore dans ma première version : mon système " +
+    "de compréhension est basé sur des règles, pas encore sur " +
+    "un grand modèle d'intelligence artificielle. " +
+    "Tu peux utiliser /aide pour voir les commandes disponibles."
+  );
+}
+
+function showHelp() {
+  addMessage(
+    "COMMANDES NEXUS\n\n" +
+    "/aide — afficher cette aide\n" +
+    "/nouveau Nom — créer un projet\n" +
+    "/projets — afficher les projets\n" +
+    "/ouvrir Nom — ouvrir un projet\n" +
+    "/note texte — sauvegarder une idée\n" +
+    "/memoire — consulter les notes\n" +
+    "/commandes — voir les commandes Roblox\n" +
+    "/vidercommandes — vider la file\n" +
+    "/exporter — exporter les commandes\n\n" +
+    "EXEMPLES ROBLOX\n" +
+    "• Crée un bloc bleu\n" +
+    "• Crée une sphère rouge\n" +
+    "• Crée un boss\n" +
+    "• Crée un ennemi\n" +
+    "• Crée une épée\n" +
+    "• Crée une map\n" +
+    "• Crée une arène\n" +
+    "• Modifie l'éclairage"
+  );
+}
+
+/* =========================
+   EXPORT JSON
+========================= */
+
+function exportCommands() {
+  const data = NexusBridge.export();
+  const blob = new Blob(
+    [JSON.stringify(data, null, 2)],
+    {type:"application/json"}
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+
+  link.href = url;
+  link.download =
+    currentProject().name.replace(/[^a-z0-9_-]/gi,"_") +
+    "_nexus_commands.json";
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  URL.revokeObjectURL(url);
+}
+
+/* =========================
+   ÉVÉNEMENTS
+========================= */
+
+$("chatForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const input = $("userInput");
+  const question = input.value.trim();
+
+  if (!question) return;
+
+  input.value = "";
+  addMessage(question, "user");
+
+  nexusThink(question);
+});
+
+$("newProject").addEventListener("click", () => {
+  const name = prompt("Nom du nouveau projet :");
+  if (name !== null) createProject(name);
+});
+
+$("showCommands").addEventListener("click", () => {
+  $("commandPanel").scrollIntoView({
+    behavior:"smooth",
+    block:"center"
+  });
+});
+
+$("exportButton").addEventListener("click", exportCommands);
+$("helpButton").addEventListener("click", showHelp);
+
+document.querySelectorAll("[data-prompt]").forEach(button => {
+  button.addEventListener("click", () => {
+    $("userInput").value = button.dataset.prompt;
+    $("userInput").focus();
+  });
+});
+
+/* =========================
+   DÉMARRAGE
+========================= */
+
+renderAll();
+
+if (!currentProject().messages.length) {
+  addMessage(
+    "NEXUS AI est prêt. Décris ton projet et commençons à construire."
+  );
+}
+</script>
+</body>
+</html>
