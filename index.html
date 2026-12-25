@@ -670,6 +670,21 @@ function understandRoblox(question) {
     }
   }
 
+  // JEU COMPLET
+  if (hasAny(q, ["jeu", "game"]) && hasAny(q, ["crée", "cree", "créer", "fais", "create"])) {
+    NexusBridge.clear();
+    const add = (a, d, p = {}) => NexusBridge.createCommand(a, d, p);
+    add("createMap", "Map en herbe");
+    add("createArena", "Arène de combat");
+    add("createSpawn", "Point d'apparition");
+    add("createSword", "Épée", { color: "Bright blue", damage: 25 });
+    for (let n = 0; n < 3; n++) add("createEnemy", "Ennemi", { health: 100, speed: 12 });
+    add("createBoss", "Boss final", { health: 1000 });
+    add("setLighting", "Ambiance du soir", { clockTime: 18, brightness: 2 });
+    return "Mini-jeu de combat préparé : arène, épée, 3 ennemis et un boss. " +
+      "Clique sur « Copier le script Roblox ».";
+  }
+
   // BLOC
   if (hasAny(q, ["bloc", "block", "cube", "part"])) {
     const command = NexusBridge.createCommand(
