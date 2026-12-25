@@ -271,6 +271,7 @@ button { cursor:pointer; }
 
     <div class="section-label">Outils</div>
     <button class="side-button" id="showCommands">⌘ File de commandes</button>
+    <button class="side-button" id="luauButton">▶ Copier le script Roblox</button>
     <button class="side-button" id="exportButton">↓ Exporter les commandes</button>
     <button class="side-button" id="helpButton">? Aide NEXUS</button>
 
@@ -996,6 +997,137 @@ function exportCommands() {
 
   URL.revokeObjectURL(url);
 }
+
+/* =========================
+   SCRIPT LUAU POUR STUDIO
+========================= */
+
+function toLuau(commands) {
+  const out = [
+    'local old = workspace:FindFirstChild("Nexus")',
+    'if old then old:Destroy() end',
+    'local root = Instance.new("Folder")',
+    'root.Name = "Nexus"',
+    'root.Parent = workspace',
+    'local function part(parent, name, size, pos, color, mat)',
+    '  local p = Instance.new("Part")',
+    '  p.Name, p.Size, p.Position = name, size, pos',
+    '  p.BrickColor = BrickColor.new(color)',
+    '  p.Material = mat or Enum.Material.SmoothPlastic',
+    '  p.Anchored = true',
+    '  p.Parent = parent',
+    '  return p',
+    'end',
+    'local function enemy(name, hp, speed, scale, pos)',
+    '  local m = Instance.new("Model")',
+    '  m.Name = name',
+    '  local body = part(m, "HumanoidRootPart", Vector3.new(2,4,2) * scale, pos, "Bright red")',
+    '  body.Anchored = false',
+    '  m.PrimaryPart = body',
+    '  local h = Instance.new("Humanoid")',
+    '  h.MaxHealth, h.Health, h.WalkSpeed = hp, hp, speed',
+    '  h.RequiresNeck = false',
+    '  h.HipHeight = 0.1',
+    '  h.Parent = m',
+    '  local s = Instance.new("Script")',
+    '  s.Source = [[',
+    'local m = script.Parent',
+    'local h = m.Humanoid',
+    'local last = 0',
+    'm.HumanoidRootPart.Touched:Connect(function(hit)',
+    '  local t = hit.Parent:FindFirstChild("Humanoid")',
+    '  if t and game.Players:GetPlayerFromCharacter(hit.Parent) and os.clock() - last > 1 then',
+    '    last = os.clock()',
+    '    t:TakeDamage(10)',
+    '  end',
+    'end)',
+    'while h.Health > 0 do',
+    '  for _, p in game.Players:GetPlayers() do',
+    '    local c = p.Character',
+    '    if c and c.PrimaryPart and (c.PrimaryPart.Position - m.PrimaryPart.Position).Magnitude < 60 then',
+    '      h:MoveTo(c.PrimaryPart.Position)',
+    '    end',
+    '  end',
+    '  task.wait(0.2)',
+    'end',
+    'task.wait(2)',
+    'm:Destroy()',
+    ']]',
+    '  s.Parent = m',
+    '  m.Parent = root',
+    'end'
+  ];
+
+  commands.forEach((c, i) => {
+    const p = c.parameters || {};
+    const x = (i % 8) * 14 - 49;
+    switch (c.action) {
+      case "createPart":
+        out.push(`do local p = part(root, "Bloc", Vector3.new(${p.size.join(",")}), Vector3.new(${x},5,20), "${p.color}", Enum.Material.${p.material})`,
+          p.shape === "Ball" ? 'p.Shape = Enum.PartType.Ball end' : 'end');
+        break;
+      case "createSpawn":
+        out.push(`do local s = Instance.new("SpawnLocation") s.Position = Vector3.new(${x},3,-20) s.Anchored = true s.Neutral = true s.Parent = root end`);
+        break;
+      case "setLighting":
+        out.push(`game.Lighting.ClockTime = ${p.clockTime}`, `game.Lighting.Brightness = ${p.brightness}`);
+        break;
+      case "createBoss":
+        out.push(`enemy("NexusBoss", ${p.health}, 10, 3, Vector3.new(${x},10,40))`);
+        break;
+      case "createEnemy":
+        out.push(`enemy("NexusEnemy", ${p.health}, ${p.speed}, 1, Vector3.new(${x},5,30))`);
+        break;
+      case "createMap":
+        out.push('part(root, "Map", Vector3.new(500,1,500), Vector3.new(0,0,0), "Bright green", Enum.Material.Grass)');
+        break;
+      case "createArena":
+        out.push('part(root, "Sol", Vector3.new(100,1,100), Vector3.new(0,1,0), "Medium stone grey", Enum.Material.Slate)',
+          'for _, v in {{0,50,100,2},{0,-50,100,2},{50,0,2,100},{-50,0,2,100}} do part(root, "Mur", Vector3.new(v[3],20,v[4]), Vector3.new(v[1],11,v[2]), "Dark stone grey") end');
+        break;
+      case "createSword":
+        out.push('do local sp = game.StarterPack',
+          'local o = sp:FindFirstChild("NexusSword") if o then o:Destroy() end',
+          'local t = Instance.new("Tool") t.Name = "NexusSword"',
+          `local h = part(t, "Handle", Vector3.new(0.4,5,0.8), Vector3.new(0,5,0), "${p.color}", Enum.Material.Neon)`,
+          'h.Anchored = false h.CanCollide = false',
+          't.GripPos = Vector3.new(0,-2,0)',
+          'local s = Instance.new("Script")',
+          's.Source = [[',
+          'local tool = script.Parent',
+          'local active = false',
+          'tool.Activated:Connect(function()',
+          '  if active then return end',
+          '  active = true task.wait(0.4) active = false',
+          'end)',
+          'tool.Handle.Touched:Connect(function(hit)',
+          '  local h = hit.Parent:FindFirstChild("Humanoid")',
+          `  if active and h and hit.Parent ~= tool.Parent then active = false h:TakeDamage(${p.damage}) end`,
+          'end)',
+          ']]',
+          's.Parent = t t.Parent = sp end');
+        break;
+    }
+  });
+  return out.join("\n");
+}
+
+async function copyLuau() {
+  const commands = NexusBridge.list();
+  if (!commands.length) {
+    addMessage("Crée d'abord quelque chose, par exemple « crée une arène ».");
+    return;
+  }
+  const code = toLuau(commands);
+  try {
+    await navigator.clipboard.writeText(code);
+    addMessage("Script copié. Dans Roblox Studio : ouvre la barre de commandes, colle, puis Entrée. Lance ensuite Play.");
+  } catch {
+    addMessage("Copie ce script dans la barre de commandes de Studio :\n\n" + code);
+  }
+}
+
+$("luauButton").addEventListener("click", copyLuau);
 
 /* =========================
    ÉVÉNEMENTS
